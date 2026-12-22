@@ -1,0 +1,49 @@
+# HiveMind-js documentation
+<!-- agent-hint
+covers: the reading order of the docs, and which protocol features the client supports
+source: docs/, static/js/hivemind.js
+generated: no
+verify: diff <(ls docs/*.md | grep -v index.md | xargs -n1 basename | sort) <(grep -o '([a-z0-9-]*\.md)' docs/index.md | tr -d '()' | sort -u)
+see: ../readme.md
+-->
+
+HiveMind-js lets a web page or a Node.js program talk to a voice assistant through
+hivemind-core.
+
+## Quickstart
+
+```javascript
+const hivemind = new JarbasHiveMind();
+hivemind.onHiveConnected = () => hivemind.sendUtterance('tell me a joke');
+hivemind.onMycroftSpeak = (msg) => console.log('speak:', msg.data.utterance);
+hivemind.connect('127.0.0.1', 5678, 'my-page', 'ACCESS_KEY', 'PASSWORD');
+```
+
+[Getting started](getting-started.md) has the setup around these lines.
+
+## Pages
+
+| Page | What you get there |
+| :--- | :--- |
+| [Getting started](getting-started.md) | A first message from a page and from Node.js, step by step |
+| [API reference](api.md) | Each method, option and hook |
+| [Handshake and keys](handshake.md) | Protocol v3, the password, key pinning and the legacy switch |
+| [Messages](protocol.md) | The message envelope, and the types that the client handles |
+| [Binary messages](binary.md) | Raw audio and the binary frame layout |
+| [Troubleshooting](troubleshooting.md) | Each error message, its cause and its fix |
+| [Testing](testing.md) | The unit tests, the test vectors and the end-to-end test |
+
+## What the client supports
+
+| Feature | Support |
+| :--- | :--- |
+| Protocol v3 (Noise) | Yes. It is the default, and hivemind-core requires it |
+| Noise patterns | `XXpsk2` and `KKpsk0` |
+| Noise cipher suites | ChaCha20-Poly1305 and AES-GCM |
+| Legacy password handshake (protocol v1) | Only with the `legacyHub` option |
+| RSA handshake, preshared key without a handshake | No |
+| Text messages | Yes: `bus`, `broadcast`, `propagate`, `intercom` and `ping` have a hook |
+| `query`, `cascade`, `escalate`, `shared_bus`, `rendezvous` | You can send them with `sendMessage`. Incoming ones are dropped |
+| Binary messages on protocol v3 | No public method and no hook ([issue 49](https://github.com/JarbasHiveMind/HiveMind-js/issues/49)). [Binary messages](binary.md) shows what works |
+| Encrypted `intercom` payloads | Delivered as they arrive. The client does not decrypt them |
+| Automatic reconnection | No. Call `connect()` again |
