@@ -56,7 +56,8 @@ Serve it over `https://`.
 ## The connection opens and closes at once
 
 `onHiveConnected` runs, then `onHiveDisconnected`, and no error arrives. The server log tells
-the reason. The usual one is a changed static key:
+the reason. The usual one is a changed static
+key:
 
 ```text
 client Noise static key contradicts the pinned key
@@ -64,6 +65,10 @@ client Noise static key contradicts the pinned key
 
 [The server pins your key](handshake.md#the-server-pins-your-key) has the two fixes: keep the
 key, or reset the pin.
+
+The other reason is a message above 65518 bytes, such as long audio in base64. The server log
+then has `rejecting invalid Noise transport message`. Send shorter messages
+([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
 
 ## The connection stays open and no reply comes
 
@@ -80,6 +85,8 @@ key, or reset the pin.
 
 ## Known limits
 
+- A message above 65518 bytes ends a protocol v3 connection, in both directions
+  ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
 - Binary messages have no public API on protocol v3
   ([issue 49](https://github.com/JarbasHiveMind/HiveMind-js/issues/49)).
 - A refusal after the handshake gives no error

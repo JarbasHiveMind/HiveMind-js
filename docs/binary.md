@@ -33,6 +33,9 @@ nothing else:
 Ignoring received binary audio input: 3200 bytes at sample_rate: 16000
 ```
 
+One frame holds at most 65518 bytes, about two seconds of this audio. A larger frame ends the
+connection ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
+
 `_sendEncryptedBinary` works in a legacy session only.
 
 ## Receive audio
