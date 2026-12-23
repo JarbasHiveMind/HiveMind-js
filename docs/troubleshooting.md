@@ -96,9 +96,20 @@ client Noise static key contradicts the pinned key
 [The server pins your key](handshake.md#the-server-pins-your-key) has the two fixes: keep the
 key, or reset the pin.
 
-The other reason is that your client sent a message above 65518 bytes, such as long audio in
-base64. The server log then has `rejecting invalid Noise transport message`. Send shorter
-messages ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
+The log can show one of these causes instead:
+
+- Your client sent a message above 65518 bytes, such as long audio in base64. The server log then
+  has `rejecting invalid Noise transport message`. Send shorter messages
+  ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
+- Your client sent a `broadcast`, `propagate`, `escalate`, `query` or `cascade` message without
+  the permission for it. The server closes the connection with code 4003. The server log then has
+  `illegal action`, `without escalate permission` or `without propagate permission`.
+
+Only an administrator client can send `broadcast`. A client from `add-client` is not an
+administrator by default, and `hivemind-core make-admin NODE_ID` makes it one. A new client has
+the permission for the other four types. When the operator removes it,
+`hivemind-core allow-propagate NODE_ID` gives it back for `propagate` and `cascade`.
+`hivemind-core allow-escalate NODE_ID` gives it back for `escalate` and `query`.
 
 ## The connection closes after a long reply
 

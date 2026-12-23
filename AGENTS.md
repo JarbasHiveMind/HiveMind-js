@@ -34,7 +34,8 @@ consumer gets.
 - Stay compatible with the Python client on the wire: suite order, envelope fields, prologue
   bytes. `test/noise_vectors.json` and `test/vectors.json` come from the Python code.
 - Never regenerate a persisted static key. The server pins it on first contact, so another key
-  locks the client out. In Node.js, the library never writes a key to disk by itself.
+  locks the client out. In Node.js, the library writes a key to disk only through
+  `localStorage`.
 - Never choose the legacy handshake because of what a server offers. Only the `legacyHub`
   option allows it.
 - A close with code 1008 before the handshake completes is fatal. Report it through

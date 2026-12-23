@@ -114,9 +114,9 @@ HiveMind disconnected
 
 Two facts about Node.js:
 
-- The key file is necessary. In Node.js, the library keeps its static key in memory only. A
-  second run without `noiseStaticKey` presents another key, and the server refuses it. See
-  [key pinning](handshake.md#the-server-pins-your-key).
+- The key file is necessary. Without `localStorage`, the library keeps its static key in memory
+  only. A second run without `noiseStaticKey` presents another key, and the server refuses it.
+  See [key pinning](handshake.md#the-server-pins-your-key).
 - The client uses the global `WebSocket`. When your Node.js version has none, install `ws` and
   add `globalThis.WebSocket = require('ws');` before `connect()`.
 
