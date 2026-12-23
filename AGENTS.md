@@ -19,7 +19,7 @@ speaks protocol v3 (Noise), which
 ```bash
 npm install
 npm test
-uv venv && uv pip install --prerelease=allow -r test/e2e/requirements.txt
+uv venv && uv pip install --python .venv/bin/python --prerelease=allow -r test/e2e/requirements.txt
 PATH="$PWD/.venv/bin:$PATH" npm run test:e2e
 ```
 

@@ -1,6 +1,6 @@
 # Troubleshooting
 <!-- agent-hint
-covers: each error that the client reports, its cause and its fix
+covers: the common errors that the client reports, each with its cause and its fix
 source: static/js/hivemind.js:JarbasHiveMind.prototype._onWsClose, static/js/hivemind.js:JarbasHiveMind.prototype._resolveNoisePsk
 generated: no
 verify: for t in 'credentials rejected by server' 'refused before handshake completed' 'no PSK can be derived' 'handshake not complete'; do grep -q "$t" static/js/hivemind.js || exit 1; done
@@ -115,8 +115,9 @@ parts. A changed or repeated frame gives the same message.
    policy denied 'recognizer_loop:utterance'
    ```
 
-   Allow it with `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`. The server uses
-   the change at once. The client also gets a `hive.policy.denied` message at
+   Allow it with `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`. The server reads
+   the change at most 5 seconds later, and the client does not have to connect again. The client
+   also gets a `hive.policy.denied` message at
    `onMycroftMessage`.
 2. When the log has no such line, check that hivemind-core has an agent and that the agent
    runs. Look at `onMycroftMessage` for messages that are not speech.

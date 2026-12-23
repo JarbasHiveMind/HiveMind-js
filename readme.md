@@ -102,7 +102,7 @@ The program needs Node.js 20 or later.
 | [Handshake and keys](docs/handshake.md) | Protocol v3, the password, key pinning and the legacy switch |
 | [Messages](docs/protocol.md) | The message envelope, and the types that the client handles |
 | [Binary messages](docs/binary.md) | Raw audio and the binary frame layout |
-| [Troubleshooting](docs/troubleshooting.md) | Each error message, its cause and its fix |
+| [Troubleshooting](docs/troubleshooting.md) | The common error messages, with the cause and the fix of each |
 | [Testing](docs/testing.md) | The unit tests, the test vectors and the end-to-end test |
 | [HiveMind community docs: client libraries](https://jarbashivemind.github.io/HiveMind-community-docs/developers/client-library/) | This client next to the other HiveMind client libraries |
 

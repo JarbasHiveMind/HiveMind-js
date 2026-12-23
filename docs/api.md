@@ -101,6 +101,12 @@ When the server refuses the client after `onHiveConnected`, only `onHiveDisconne
 name. A script tag puts the same object on `globalThis.HiveMindJS`. It also defines
 `JarbasHiveMind`, `encodeBitstring`, `decodeBitstring` and `BIN_TYPES` as globals.
 
+To print the current set, run this command in a clone of the repository:
+
+```bash
+node -e "console.log(Object.keys(require('./static/js/hivemind.js')).join(' '))"
+```
+
 | Group | Names |
 | :--- | :--- |
 | Client | `JarbasHiveMind`, `States`, `HM_VERSION`, `HM_LEGACY_HUB_REMOVAL_VERSION` |

@@ -38,9 +38,10 @@ The main files are:
 ## Test vectors
 
 `test/vectors.json` and `test/noise_vectors.json` hold values from the Python implementation.
-Regenerate them when the protocol changes, in a Python environment that has the packages:
+Regenerate them when the protocol changes, in a Python virtual environment with these packages:
 
 ```bash
+uv venv && . .venv/bin/activate
 uv pip install --prerelease=allow hivemind-bus-client poorman-handshake noiseprotocol
 python test/generate_vectors.py
 python test/generate_noise_vectors.py
@@ -53,9 +54,9 @@ Node.js and sends one utterance. It then checks that the server received the sam
 session ID.
 
 ```bash
-uv venv && uv pip install --prerelease=allow -r test/e2e/requirements.txt
+uv venv && . .venv/bin/activate
+uv pip install --prerelease=allow -r test/e2e/requirements.txt
 npm install
-source .venv/bin/activate
 npm run test:e2e
 ```
 

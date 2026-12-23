@@ -34,7 +34,7 @@ those steps.
 | [Handshake and keys](handshake.md) | Protocol v3, the password, key pinning and the legacy switch |
 | [Messages](protocol.md) | The message envelope, and the types that the client handles |
 | [Binary messages](binary.md) | Raw audio and the binary frame layout |
-| [Troubleshooting](troubleshooting.md) | Each error message, its cause and its fix |
+| [Troubleshooting](troubleshooting.md) | The common error messages, with the cause and the fix of each |
 | [Testing](testing.md) | The unit tests, the test vectors and the end-to-end test |
 
 ## What the client supports
