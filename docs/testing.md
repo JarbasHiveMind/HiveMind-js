@@ -70,7 +70,7 @@ HiveMind: HELLO sent — Connected
 [+] Test PASSED: utterance sent successfully
 ```
 
-The last line of a run that passes starts with `[+] E2E PASSED`.
+A run that passes prints a line that starts with `[+] E2E PASSED`.
 
 `test/e2e/loopback_hub.py` starts the server with
 [hivescope](https://github.com/JarbasHiveMind/hivescope), and `test/e2e/js_e2e_driver.mjs` runs

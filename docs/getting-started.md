@@ -32,7 +32,8 @@ On the machine that runs hivemind-core, add one client for each page or program:
 hivemind-core add-client --name my-node-client --allow recognizer_loop:utterance
 ```
 
-The command prints these lines. `NODE_ID`, `ACCESS_KEY` and `PASSWORD` stand for your values:
+The command prints one line that names the database backend, and then these lines. `NODE_ID`,
+`ACCESS_KEY` and `PASSWORD` stand for your values:
 
 ```text
 Credentials added to database!
@@ -124,7 +125,15 @@ An ES module program imports the same names:
 
 ## In a web page
 
-Save this page as `index.html`, and put your access key and password in the `connect` line:
+Add a second client for the page. The server pins the key of the Node.js program to the first
+client, so the page cannot use the same credentials:
+
+```bash
+hivemind-core add-client --name my-page --allow recognizer_loop:utterance
+```
+
+Save this page as `index.html`, and put the access key and password of the second client in the
+`connect` line:
 
 ```html
 <!DOCTYPE html>

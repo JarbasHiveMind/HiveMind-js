@@ -11,6 +11,9 @@ This page lists what you can call, set and override on a `JarbasHiveMind` object
 
 ## Example
 
+The server must let this client send `recognizer_loop:utterance`.
+[Getting started](getting-started.md#create-the-credentials) shows the command.
+
 ```javascript
 const hivemind = new JarbasHiveMind();
 
@@ -54,7 +57,7 @@ is not valid hex. A failure of the connection or of the handshake arrives at `on
 
 | Method | Description |
 | :--- | :--- |
-| `sendUtterance(text)` | Sends a `recognizer_loop:utterance` bus message with your text |
+| `sendUtterance(text)` | Sends a `recognizer_loop:utterance` bus message with your text. The server must allow that type for this client |
 | `sendAudioB64(base64)` | Sends a `recognizer_loop:b64_audio` bus message with base64 audio. The server must allow that type for this client |
 | `sendMessage(hiveMessage)` | Sends a HiveMessage object that you built. [Messages](protocol.md) has the format |
 

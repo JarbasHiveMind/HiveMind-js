@@ -15,11 +15,12 @@ Two of them go to the console only, and the text says which.
 ### `credentials rejected by server (close code 1008): invalid api key`
 
 The access key is wrong, or the client was deleted on the server. Compare it with
-`hivemind-core list-clients`.
+`hivemind-core list-clients`. A `username` that contains `:` gives the same message, because the
+server reads the text after the first `:` as the access key.
 
 ### `credentials rejected by server (close code 1008): invalid authorization`
 
-The `username` is empty or contains `:`, or the access key is empty.
+The `username` or the access key is empty.
 
 ### `credentials rejected by server (close code 1008): password below strength policy`
 

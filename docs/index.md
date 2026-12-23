@@ -20,8 +20,10 @@ hivemind.onMycroftSpeak = (msg) => console.log('speak:', msg.data.utterance);
 hivemind.connect('127.0.0.1', 5678, 'my-page', 'ACCESS_KEY', 'PASSWORD');
 ```
 
-These lines need a running server with an agent, and a client that the server knows.
-[Getting started](getting-started.md) has those steps.
+These lines need a running server with an agent, and a client that the server lets send
+`recognizer_loop:utterance`. A page also needs the script tag and the two `@noble` libraries,
+and a Node.js program needs `require('hivemind-js')`. [Getting started](getting-started.md) has
+those steps.
 
 ## Pages
 
