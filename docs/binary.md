@@ -24,17 +24,21 @@ const encrypted = await hivemind._noiseTransport.encryptFrame(frame);
 hivemind.ws.send(encrypted.buffer);
 ```
 
-`pcmBytes` is a `Uint8Array` of signed 16-bit little-endian samples without a WAV header.
+`pcmBytes` is a `Uint8Array` of signed 16-bit little-endian samples at 16 kHz, mono, without a
+WAV header. A script tag defines `encodeBitstring` and `BIN_TYPES` as globals. In Node.js,
+take them from `require('hivemind-js')`.
 
-hivemind-core needs a binary plugin that uses the audio. Without one, it logs this line and does
-nothing else:
+The server denies binary frames from a client that has no allowed message type. hivemind-core
+also needs a binary plugin that uses the audio. Without one, its default handler logs a line
+like this one and does nothing else, where `N` is the number of bytes:
 
 ```text
-Ignoring received binary audio input: 3200 bytes at sample_rate: 16000
+Ignoring received binary audio input: N bytes at sample_rate: 16000
 ```
 
-One frame holds at most 65518 bytes, about two seconds of this audio. A larger frame ends the
-connection ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
+One frame to the server holds at most 65518 bytes, about two seconds of this audio. A larger
+frame ends the connection
+([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
 
 `_sendEncryptedBinary` works in a legacy session only.
 
@@ -52,6 +56,9 @@ hivemind._handleUserMessage = function (msg) {
 ```
 
 `msg.payload` is a `Uint8Array`.
+
+hivemind-core splits a message above 65000 bytes into several frames. The client cannot join
+them, and it closes the connection. This limit applies to audio from the server too.
 
 ## Binary types
 
@@ -85,14 +92,15 @@ the highest to the lowest in each byte.
 | Payload | the rest | Bytes for `bin`, JSON text for other types |
 
 Metadata above 255 bytes throws an error. `intercom` has no code, so it cannot go in a binary
-frame.
+frame. `encodeBitstring` does not throw for it: it writes the unassigned code 11, and
+`decodeBitstring` refuses that frame.
 
 ## Binary frames in a legacy session
 
-A legacy server can offer `binarize`. The client then sends every message in this layout,
+A legacy server can offer `binarize`. `sendMessage` then sends each message in this layout,
 encrypted with AES-GCM: a 16-byte nonce, the ciphertext and a 16-byte tag. A protocol v3
-session does not use `binarize`: its encrypted frame starts with one byte that says whether JSON
-(`0`) or a binary frame (`1`) follows.
+session does not use `binarize`. There, the first byte of each decrypted frame says whether
+JSON (`0`) or a binary frame (`1`) follows.
 
 ---
 [← Messages](protocol.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)

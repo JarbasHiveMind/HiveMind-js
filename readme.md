@@ -13,7 +13,7 @@ HiveMind-js connects a web page or a Node.js program to
 [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core). You send text to the
 assistant, and you get its replies as events. All traffic after the handshake is encrypted.
 
-The client speaks HiveMind protocol v3, the Noise handshake that hivemind-core requires.
+The client speaks HiveMind protocol v3, the Noise handshake that hivemind-core 5 requires.
 It has both Noise patterns and both cipher suites of hivemind-core.
 
 > [!WARNING]
@@ -21,8 +21,18 @@ It has both Noise patterns and both cipher suites of hivemind-core.
 
 ## Before you start
 
-You need a running hivemind-core, and an access key and password for this client. On the
-server:
+You need a running hivemind-core with an agent behind it. Without an agent, a question gets no
+answer. Install a prerelease of the server, because the stable 4.0.0 is older than protocol v3
+and does not start with `bitstring` 5 or later:
+
+```bash
+uv venv && . .venv/bin/activate
+uv pip install --prerelease=allow hivemind-core
+```
+
+[Install and run a server](https://github.com/JarbasHiveMind/HiveMind-core/blob/dev/docs/install-and-run.md)
+shows how to set the agent and start the server. You also need an access key and a password for
+this client. On the server:
 
 ```bash
 hivemind-core add-client --name my-page --allow recognizer_loop:utterance
@@ -53,12 +63,13 @@ cryptography that browsers lack.
 ```
 
 The page shows the reply of the assistant. Serve the page from `http://localhost` or from an
-`https://` address, because browsers give the cryptography API to those pages only. An
-`https://` page also needs a server with TLS: add `{ ssl: true }` as the sixth argument.
+`https://` address. A browser hides the cryptography API from a plain `http://` page on another
+address. An `https://` page also needs a server with TLS: add `{ ssl: true }` as the sixth
+argument.
 
 ## Quickstart in Node.js
 
-The package is not on npm. Clone it next to your program and install it from the folder:
+The package is not on npm. Clone it into the folder of your program and install it from there:
 
 ```bash
 git clone https://github.com/JarbasHiveMind/HiveMind-js
@@ -66,7 +77,7 @@ npm install ./HiveMind-js
 ```
 
 The program needs Node.js 20 or later.
-[Getting started](docs/getting-started.md#in-nodejs) has a full program with its output.
+[Getting started](docs/getting-started.md#in-nodejs) has a full program.
 
 ## The hooks and methods that you use most
 
@@ -76,7 +87,7 @@ The program needs Node.js 20 or later.
 | `sendUtterance(text)` | Sends text to the assistant |
 | `onHiveConnected()` | You can send messages from here |
 | `onMycroftSpeak(msg)` | A reply: a message of type `ovos.utterance.speak`, or the legacy type `speak` |
-| `onHiveError(err)` | The connection failed, and why |
+| `onHiveError(err)` | A connection or message error, with its reason |
 | `onHiveDisconnected()` | The socket closed |
 
 [API reference](docs/api.md) has the complete list.
@@ -93,6 +104,7 @@ The program needs Node.js 20 or later.
 | [Binary messages](docs/binary.md) | Raw audio and the binary frame layout |
 | [Troubleshooting](docs/troubleshooting.md) | Each error message, its cause and its fix |
 | [Testing](docs/testing.md) | The unit tests, the test vectors and the end-to-end test |
+| [HiveMind community docs: client libraries](https://jarbashivemind.github.io/HiveMind-community-docs/developers/client-library/) | This client next to the other HiveMind client libraries |
 
 ## Files
 

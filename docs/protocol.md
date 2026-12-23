@@ -63,6 +63,10 @@ context carries the session ID of this connection, as `sendUtterance` does.
 
 "Dropped" means that the client decrypts the message and calls no hook.
 
+When hivemind-core refuses a `bus` message of this client, it answers with a `bus` message of
+type `hive.policy.denied`. `data.denied_type` names the refused type, and `data.reason` says
+why. It reaches `onMycroftMessage`.
+
 ## The connection address
 
 The client opens this address, with the Base64 text percent-encoded:

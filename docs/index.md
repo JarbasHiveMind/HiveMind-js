@@ -8,7 +8,8 @@ see: ../readme.md
 -->
 
 HiveMind-js lets a web page or a Node.js program talk to a voice assistant through
-hivemind-core.
+hivemind-core. The client is one JavaScript file with two runtime dependencies,
+`@noble/ciphers` and `@noble/hashes`.
 
 ## Quickstart
 
@@ -19,7 +20,8 @@ hivemind.onMycroftSpeak = (msg) => console.log('speak:', msg.data.utterance);
 hivemind.connect('127.0.0.1', 5678, 'my-page', 'ACCESS_KEY', 'PASSWORD');
 ```
 
-[Getting started](getting-started.md) has the setup around these lines.
+These lines need a running server with an agent, and a client that the server knows.
+[Getting started](getting-started.md) has those steps.
 
 ## Pages
 
@@ -37,7 +39,7 @@ hivemind.connect('127.0.0.1', 5678, 'my-page', 'ACCESS_KEY', 'PASSWORD');
 
 | Feature | Support |
 | :--- | :--- |
-| Protocol v3 (Noise) | Yes. It is the default, and hivemind-core requires it |
+| Protocol v3 (Noise) | Yes. It is the default, and hivemind-core 5 requires it |
 | Noise patterns | `XXpsk2` and `KKpsk0` |
 | Noise cipher suites | ChaCha20-Poly1305 and AES-GCM |
 | Legacy password handshake (protocol v1) | Only with the `legacyHub` option |

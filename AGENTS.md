@@ -2,7 +2,7 @@
 
 JavaScript client for the HiveMind protocol, for the browser and for Node.js 20 or later. It
 speaks protocol v3 (Noise), which
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) requires.
+[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) 5 requires.
 
 ## Map
 
@@ -23,9 +23,8 @@ uv venv && uv pip install --prerelease=allow -r test/e2e/requirements.txt
 PATH="$PWD/.venv/bin:$PATH" npm run test:e2e
 ```
 
-`npm test` includes `test/readme.test.js`, which checks statements of `readme.md` against the
-code: the `onMycroftSpeak` table row names both topics, and each test file that the README names
-exists.
+`npm test` includes `test/readme.test.js`, which checks `readme.md` against the repository.
+Read it before you change the README. `test/types.test.js` downloads TypeScript with `npx`.
 
 `package-lock.json` is committed for the CI install. The ranges in `package.json` decide what a
 consumer gets.

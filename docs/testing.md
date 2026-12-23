@@ -18,13 +18,6 @@ npm install
 npm test
 ```
 
-```text
-ℹ tests 194
-ℹ suites 33
-ℹ pass 194
-ℹ fail 0
-```
-
 No server is necessary. The tests replace the WebSocket, and they compare the cryptography with
 values that the Python code made.
 
@@ -53,8 +46,6 @@ python test/generate_vectors.py
 python test/generate_noise_vectors.py
 ```
 
-A run without a protocol change writes the same files.
-
 ## End-to-end test
 
 This test starts a real hivemind-core on a free local port, connects the client to it with
@@ -68,6 +59,8 @@ source .venv/bin/activate
 npm run test:e2e
 ```
 
+The output of the Node.js client contains these lines:
+
 ```text
 HiveMind: starting protocol v3 handshake: Noise_XXpsk2_25519_ChaChaPoly_SHA256
 HiveMind: protocol v3 Noise session established
@@ -75,14 +68,16 @@ HiveMind: HELLO sent — Connected
 [+] Handshake complete, connected
 [*] Sending utterance: "hello from javascript"
 [+] Test PASSED: utterance sent successfully
-[+] E2E PASSED: JS client round-tripped an utterance through a real hub
 ```
+
+The last line of a run that passes starts with `[+] E2E PASSED`.
 
 `test/e2e/loopback_hub.py` starts the server with
 [hivescope](https://github.com/JarbasHiveMind/hivescope), and `test/e2e/js_e2e_driver.mjs` runs
 the client. Set `HIVEMIND_JS_PATH` to test another copy of `hivemind.js`.
 
-GitHub Actions runs the unit tests and the end-to-end test on each pull request to `dev`.
+GitHub Actions runs the unit tests and the end-to-end test on each pull request to `dev` or
+`master`, and on each push to those branches.
 
 ---
 [← Troubleshooting](troubleshooting.md) · [Home](index.md)

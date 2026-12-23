@@ -7,8 +7,8 @@ verify: for t in 'credentials rejected by server' 'refused before handshake comp
 see: testing.md
 -->
 
-Find the message that you see, and do the fix next to it. The messages arrive at `onHiveError`
-and in the browser console.
+Find the message that you see, and do the fix next to it. `onHiveError` gets most messages.
+Two of them go to the console only, and the text says which.
 
 ## The connection never opens
 
@@ -17,6 +17,20 @@ and in the browser console.
 The access key is wrong, or the client was deleted on the server. Compare it with
 `hivemind-core list-clients`.
 
+### `credentials rejected by server (close code 1008): invalid authorization`
+
+The `username` is empty or contains `:`, or the access key is empty.
+
+### `credentials rejected by server (close code 1008): password below strength policy`
+
+The password that the server holds for this client is too weak for the server. Delete that
+client on the server, and add it again with a stronger password.
+
+### `credentials rejected by server (close code 1008): too many failed handshakes`
+
+The server saw too many failed handshakes from this access key or address. Correct the
+password, wait, and connect again.
+
 ### `Noise handshake authentication failure (wrong PSK/password or tampered negotiation)`
 
 The password is wrong. A wrong `psk` option gives the same message. A PSK is valid for one
@@ -24,31 +38,46 @@ server only.
 
 ### `credentials rejected by server (close code 1008): handshake failure: InvalidTag`
 
-The `serverNoiseKey` option does not match the key of the server. When you did not change the
-server, find out why its key changed before you connect again.
+This message comes with the `serverNoiseKey` option. One of these values does not match: the
+key of the server, the password, or the static key of this client. When you did not change the
+server, find out why its key changed before you connect again. For the static key of the client,
+see [the server pins your key](handshake.md#the-server-pins-your-key).
+
+### `server Noise static key mismatch — possible man-in-the-middle`
+
+The `serverNoiseKey` option does not match the key of the server. Find out why before you
+connect again.
 
 ### `server offers protocol v3 (Noise) but no PSK can be derived`
 
-The page did not set `globalThis.HiveMindNoble` before it called `connect()`. See
-[the two @noble libraries](getting-started.md#the-two-noble-libraries).
+This message is in the console only. The client has no `psk` option, and it cannot derive one.
+In a web page, set `globalThis.HiveMindNoble` before you call `connect()`. See
+[the two @noble libraries](getting-started.md#the-two-noble-libraries). Also check that
+`connect()` got the password.
 
-### `hub could not negotiate the v3 Noise handshake and legacyHub is not set`
+### `could not negotiate the v3 Noise handshake and legacyHub is not set`
 
-The server is older than protocol v3. Update it. When you cannot, read about the
-[legacy handshake](handshake.md#legacy-handshake). The same message appears when you set
-`maxProtocolVersion` below 3.
+This message is in the console only, and `onHiveError` gets
+`connection refused before handshake completed`. The client cannot run protocol v3 with this
+server. There are these causes:
+
+- The client has no PSK. See the message above.
+- `maxProtocolVersion` is below 3.
+- The server is older than protocol v3. Update it. When you cannot, read about the
+  [legacy handshake](handshake.md#legacy-handshake).
 
 ### `this node requires the v3 Noise handshake`
 
-You set `legacyHub` together with `maxProtocolVersion` below 3, and the server accepts protocol
-v3 only. Remove both options.
+You set `legacyHub`, and the client used the legacy handshake with a server that accepts
+protocol v3 only. Remove `legacyHub` and a `maxProtocolVersion` below 3. Then make sure that
+the client has a PSK.
 
 ### `connection refused before handshake completed (close code 1006)`
 
 The browser or Node.js did not reach the server. Check the host, the port and the firewall. An
-`https://` page cannot open `ws://` to another machine: use `ssl: true` and a server with TLS.
+`https://` page cannot use `ws://` to another machine: use `ssl: true` and a server with TLS.
 
-### An error that `importKey` or `digest` is undefined
+### An error that names `importKey` or `digest`
 
 The page is on plain `http://` and not on `localhost`, so the browser hides `crypto.subtle`.
 Serve it over `https://`.
@@ -66,26 +95,35 @@ client Noise static key contradicts the pinned key
 [The server pins your key](handshake.md#the-server-pins-your-key) has the two fixes: keep the
 key, or reset the pin.
 
-The other reason is a message above 65518 bytes, such as long audio in base64. The server log
-then has `rejecting invalid Noise transport message`. Send shorter messages
-([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
+The other reason is that your client sent a message above 65518 bytes, such as long audio in
+base64. The server log then has `rejecting invalid Noise transport message`. Send shorter
+messages ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
+
+## The connection closes after a long reply
+
+`onHiveError` gets a message with
+`Noise transport message rejected (tampered, replayed or out-of-order)`. A message above 65000
+bytes from hivemind-core causes this: the server splits it, and the client cannot join the
+parts. A changed or repeated frame gives the same message.
 
 ## The connection stays open and no reply comes
 
-1. Read the server log. This line means that the client may not send the type:
+1. Read the server log. A line with these words means that the client may not send the type:
 
    ```text
-   policy denied 'recognizer_loop:utterance' ... (recognizer_loop:utterance not in allowed_types)
+   policy denied 'recognizer_loop:utterance'
    ```
 
    Allow it with `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`. The server uses
-   the change at once.
-2. When the log has no such line, check that the assistant behind hivemind-core runs. Look at
-   `onMycroftMessage` for messages that are not speech.
+   the change at once. The client also gets a `hive.policy.denied` message at
+   `onMycroftMessage`.
+2. When the log has no such line, check that hivemind-core has an agent and that the agent
+   runs. Look at `onMycroftMessage` for messages that are not speech.
 
 ## Known limits
 
-- A message above 65518 bytes ends a protocol v3 connection, in both directions
+- On protocol v3, a message above 65518 bytes to the server ends the connection. A message
+  above 65000 bytes from the server ends it too
   ([issue 53](https://github.com/JarbasHiveMind/HiveMind-js/issues/53)).
 - Binary messages have no public API on protocol v3
   ([issue 49](https://github.com/JarbasHiveMind/HiveMind-js/issues/49)).

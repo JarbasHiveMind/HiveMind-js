@@ -10,6 +10,20 @@ see: api.md
 This page takes you from nothing to a reply of your assistant, first in Node.js and then in a
 web page.
 
+## Start a server
+
+The client needs hivemind-core, and hivemind-core needs an agent that answers. Without an
+agent, a question gets no answer. Install a prerelease of the server, because the stable 4.0.0
+is older than protocol v3 and does not start with `bitstring` 5 or later:
+
+```bash
+uv venv && . .venv/bin/activate
+uv pip install --prerelease=allow hivemind-core
+```
+
+[Install and run a server](https://github.com/JarbasHiveMind/HiveMind-core/blob/dev/docs/install-and-run.md)
+shows how to set the agent and run `hivemind-core listen`.
+
 ## Create the credentials
 
 On the machine that runs hivemind-core, add one client for each page or program:
@@ -18,24 +32,26 @@ On the machine that runs hivemind-core, add one client for each page or program:
 hivemind-core add-client --name my-node-client --allow recognizer_loop:utterance
 ```
 
+The command prints these lines. `NODE_ID`, `ACCESS_KEY` and `PASSWORD` stand for your values:
+
 ```text
 Credentials added to database!
 
-Node ID: 2
+Node ID: NODE_ID
 Admin Privileges: False
 Friendly Name: my-node-client
-Access Key: 01645b17eb59ee04684e85f357669019
-Password: 67f9abdd7eee7ab2e7348b902271a101
+Access Key: ACCESS_KEY
+Password: PASSWORD
 Allowed Message Types: recognizer_loop:utterance
 ```
 
-Your values are different. The server admits only the message types that you name with
-`--allow`. For a client that exists, use its node ID:
+The server admits only the message types that you allow. Without `--allow`, a client has none. To allow a type for a client that exists, use its node ID:
 `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`.
 
 ## In Node.js
 
-You need Node.js 20 or later. The package is not on npm, so install it from a clone:
+You need Node.js 20 or later. The package is not on npm, so install it from a clone inside your
+project folder. npm then installs the two `@noble` libraries with it:
 
 ```bash
 mkdir my-app && cd my-app
@@ -61,7 +77,10 @@ if (!fs.existsSync(keyFile)) {
 
 const hivemind = new JarbasHiveMind();
 hivemind.onHiveConnected = () => hivemind.sendUtterance('tell me a joke');
-hivemind.onMycroftMessage = () => {};
+hivemind.onMycroftMessage = (msg) => {
+    // The server sends this type when it refuses your message.
+    if (msg.type === 'hive.policy.denied') console.error('denied:', msg.data.reason);
+};
 hivemind.onMycroftSpeak = (msg) => {
     console.log('speak:', msg.data.utterance);
     hivemind.ws.close();
@@ -79,8 +98,8 @@ Run it with the values that `add-client` printed:
 node chat.js 127.0.0.1 5678 ACCESS_KEY PASSWORD
 ```
 
-This output is from a test server that repeats what you say. Your assistant answers with its
-own words:
+When the assistant answers, the program prints these lines and ends. `REPLY` stands for the
+words of your assistant:
 
 ```text
 HiveMind: HELLO received
@@ -88,14 +107,14 @@ HiveMind: HANDSHAKE request received
 HiveMind: starting protocol v3 handshake: Noise_XXpsk2_25519_ChaChaPoly_SHA256
 HiveMind: protocol v3 Noise session established
 HiveMind: HELLO sent — Connected
-speak: You said: tell me a joke
+speak: REPLY
 HiveMind disconnected
 ```
 
 Two facts about Node.js:
 
-- The key file is necessary. The library keeps its static key in memory only. A second run
-  without `noiseStaticKey` presents another key, and the server refuses it. See
+- The key file is necessary. In Node.js, the library keeps its static key in memory only. A
+  second run without `noiseStaticKey` presents another key, and the server refuses it. See
   [key pinning](handshake.md#the-server-pins-your-key).
 - The client uses the global `WebSocket`. When your Node.js version has none, install `ws` and
   add `globalThis.WebSocket = require('ws');` before `connect()`.
@@ -150,22 +169,22 @@ page that other people open, ask for them in a form, as
 
 ### The two @noble libraries
 
-Browsers have no ChaCha20-Poly1305 and no argon2id. The client reads both from
-`globalThis.HiveMindNoble` at the time that you call `connect()`. Set that global first, as the
-page above does, or put the same three lines in your bundle.
+Browsers have no ChaCha20-Poly1305 and no argon2id in Web Crypto. The client reads both from
+`globalThis.HiveMindNoble` during the handshake. Set that global before you call `connect()`,
+as the page above does, or put the same three lines in your bundle.
 
-Without the two libraries, the client offers AES-GCM only, and it cannot derive a key from the
-password. It then needs the `psk` option. See
+Without the two libraries, the client offers AES-GCM only, and it cannot derive the key that
+hivemind-core uses from the password. It then needs the `psk` option. See
 [the password and the PSK](handshake.md#the-password-and-the-psk).
 
 ### Pages on https
 
-A browser does not let an `https://` page open a `ws://` connection. The server must have
-TLS. Then pass `{ ssl: true }` as the sixth argument, or put the scheme in the host:
-`connect('wss://assistant.example.org', 5678, ...)`.
+A browser does not let an `https://` page open a `ws://` connection to another machine. The
+server must have TLS. Then pass `{ ssl: true }` as the sixth argument, or put the scheme in the
+host: `connect('wss://assistant.example.org', 5678, ...)`.
 
-A page on plain `http://` works on `localhost` only, because browsers hide `crypto.subtle`
-from other plain pages.
+A page on plain `http://` works on `localhost` and `127.0.0.1` only, because browsers hide
+`crypto.subtle` from other plain pages.
 
 ### Without a script tag
 

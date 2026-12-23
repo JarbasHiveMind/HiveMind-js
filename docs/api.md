@@ -33,7 +33,7 @@ connection and drops its unfinished work.
 | :--- | :--- | :--- |
 | `host` | string | Host name or IP address of the server. It can carry its own scheme, `ws://` or `wss://` |
 | `port` | number | Port of the server. hivemind-core uses 5678 by default |
-| `username` | string | A name for this client in the server log. It is not a credential |
+| `username` | string | A name for this client in the server log. It is not a credential. It cannot be empty and cannot contain `:` |
 | `accessKey` | string | The `Access Key` that `hivemind-core add-client` printed |
 | `password` | string | The `Password` that the same command printed |
 | `options` | object | Optional. See the next table |
@@ -42,13 +42,13 @@ connection and drops its unfinished work.
 | :--- | :--- | :--- | :--- |
 | `ssl` | boolean | `false` | Uses `wss://` when `host` has no scheme |
 | `noiseStaticKey` | 32 bytes or 64 hex characters | generated and kept | The static private key of this client. [Key pinning](handshake.md#the-server-pins-your-key) says why it must stay the same |
-| `serverNoiseKey` | 64 hex characters | none | The static public key of the server. The connection fails when the server has another key |
+| `serverNoiseKey` | 64 hex characters, lowercase | none | The static public key of the server. The connection fails when the server has another key |
 | `psk` | 32 bytes or 64 hex characters | derived from the password | The key that the handshake uses in place of the password |
 | `legacyHub` | boolean | `false` | Allows the legacy handshake with an old server. [Legacy handshake](handshake.md#legacy-handshake) says what you lose |
 | `maxProtocolVersion` | number | `3` | The highest protocol version to use. A value below 3 needs `legacyHub` too |
 
-`connect` throws when `psk` is not 32 bytes, or when a hex option is not valid hex. Every other
-failure arrives at `onHiveError`.
+`connect` throws when `psk` is not 32 bytes, or when `psk` or `noiseStaticKey` is a string that
+is not valid hex. A failure of the connection or of the handshake arrives at `onHiveError`.
 
 ## Send
 
@@ -63,8 +63,11 @@ Each one returns a promise. The promise rejects with
 A promise that resolves means that the message left this client. It does not mean that the
 server accepted it.
 
-At most 1024 messages can wait for encryption. The next one rejects with
+On protocol v3, at most 1024 messages can wait for encryption. The next one rejects with
 `Noise send queue full`, so send more slowly.
+
+One message holds at most 65518 bytes. [Troubleshooting](troubleshooting.md#known-limits) has
+the limit in each direction.
 
 ## Hooks
 
@@ -74,7 +77,7 @@ Assign a function to each hook that you need, before you call `connect`.
 | :--- | :--- |
 | `onHiveConnected()` | The client finished its part of the handshake. You can send messages |
 | `onHiveDisconnected()` | The socket closed |
-| `onHiveError(err)` | The connection failed before it was ready, a frame was refused, or a hook threw an exception. `err.message` has the reason |
+| `onHiveError(err)` | The connection failed, a frame was refused, or `onHiveConnected` or a message hook threw an exception. `err.message` has the reason |
 | `onMycroftMessage(msg)` | Any `bus` message arrived. `msg` has `type`, `data` and `context` |
 | `onMycroftSpeak(msg)` | A `bus` message of type `ovos.utterance.speak` or `speak` arrived. `onMycroftMessage` gets it first |
 | `onHiveBroadcast(msg)` | A `broadcast` message arrived |
@@ -82,15 +85,18 @@ Assign a function to each hook that you need, before you call `connect`.
 | `onHiveIntercom(msg)` | An `intercom` message arrived |
 | `onHivePing(msg)` | A `ping` message arrived |
 
-The first five hooks write to the console until you replace them.
+The first five hooks write to the console until you replace them. The client does not wait for
+the promise of an `async` hook, so catch its errors in the hook.
 
 When the server refuses the client after `onHiveConnected`, only `onHiveDisconnected` runs
 ([issue 50](https://github.com/JarbasHiveMind/HiveMind-js/issues/50)).
 
 ## Exports
 
-`require('hivemind-js')` and `import ... from 'hivemind-js'` give the same names. A script tag
-defines them as globals.
+`require('hivemind-js')` and `import ... from 'hivemind-js'` give the names in this table.
+`require` also gives the function `noiseSuitesJs()`, which the ES module does not export by
+name. A script tag puts the same object on `globalThis.HiveMindJS`. It also defines
+`JarbasHiveMind`, `encodeBitstring`, `decodeBitstring` and `BIN_TYPES` as globals.
 
 | Group | Names |
 | :--- | :--- |

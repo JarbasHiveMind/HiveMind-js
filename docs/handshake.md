@@ -13,8 +13,9 @@ when you must store, move or pin a key.
 ## Protocol v3
 
 The handshake follows the [Noise Protocol Framework](https://noiseprotocol.org/noise.html).
-Both sides prove that they know the password, and nobody can test passwords against a recorded
-handshake. Each session has its own keys.
+Both sides prove that they know the password or the key that comes from it. A person who only
+listens to the connection cannot test passwords against what was sent. Each session has its own
+keys.
 
 ```mermaid
 sequenceDiagram
@@ -38,7 +39,9 @@ The client picks the first suite of its own list that the server offers:
 1. `25519_ChaChaPoly_SHA256`, when the `@noble/ciphers` library is present.
 2. `25519_AESGCM_SHA256`, which uses Web Crypto only.
 
-It uses the `XXpsk2` pattern. With the `serverNoiseKey` option, it uses `KKpsk0`.
+It uses the `XXpsk2` pattern. It uses `KKpsk0` when two conditions are true: you pass the
+`serverNoiseKey` option, and the server offers `KKpsk0`. hivemind-core offers it after it has
+stored the key of your client.
 
 ## The password and the PSK
 
@@ -47,10 +50,11 @@ PSK: `argon2id(password, SHA-256(node_id))`, with 3 passes, 64 MiB and 1 lane. T
 the node ID from the `hello` message of the server.
 
 argon2id comes from the `@noble/hashes` library. Without that library, pass the PSK yourself.
-Print it on the server. `NODE_ID` is the `node_id` value of the `hello` message:
+Print it on the server. `SERVER_NODE_ID` is the `node_id` value of the `hello` message. After
+that message arrives, the client holds the value in `hivemind._serverNodeId`.
 
 ```bash
-hivemind-core derive-psk --password PASSWORD --node-id "NODE_ID"
+hivemind-core derive-psk --password PASSWORD --node-id "SERVER_NODE_ID"
 ```
 
 ```javascript
@@ -70,11 +74,14 @@ next to the access key. Later connections must present the same key, or the serv
 | Where the client runs | Where the key stays |
 | :--- | :--- |
 | Browser | `localStorage`, under a name that starts with `hivemind:noise-static-key:v2:`. The name holds a SHA-256 digest of host, port and access key |
-| Node.js | In memory, until the process ends |
-| Node.js with `--localstorage-file` | In that file |
+| Node.js without `localStorage` | In memory, until the process ends |
+| Node.js with `localStorage` (the `--localstorage-file` flag) | In that storage |
 
 In Node.js, pass your own `noiseStaticKey` option.
 [Getting started](getting-started.md#in-nodejs) shows how to keep it in a file.
+
+When the browser refuses to write to `localStorage`, the client warns in the console. The next
+`connect()` then makes another key.
 
 The server refuses you when the key is lost: the user cleared the site data, opened a private
 window or moved to another browser. Give each browser its own access key. To pair a client
@@ -85,7 +92,7 @@ hivemind-core reset-noise-pin NODE_ID
 ```
 
 ```text
-Forgot the pinned Noise key for js-sat. Its next connection will pin the key it presents.
+Forgot the pinned Noise key for my-node-client. Its next connection will pin the key it presents.
 ```
 
 Here, `NODE_ID` is the number of the client in `hivemind-core list-clients`.
@@ -105,11 +112,15 @@ hivemind.onHiveConnected = () => {
 hivemind.connect(host, port, 'my-page', accessKey, password, { serverNoiseKey: '64 hex characters' });
 ```
 
-With a wrong key, the handshake fails:
+With a wrong key, the handshake fails. The message depends on the pattern. With `KKpsk0`, the
+server refuses the client:
 
 ```text
 HiveMind connection refused: credentials rejected by server (close code 1008): handshake failure: InvalidTag
 ```
+
+With `XXpsk2`, the client closes the connection, and the error message contains
+`server Noise static key mismatch — possible man-in-the-middle`.
 
 ## Legacy handshake
 
@@ -120,10 +131,14 @@ client refuses them unless you set `legacyHub: true`:
 hivemind.connect(host, port, 'my-page', accessKey, password, { legacyHub: true });
 ```
 
+With this option, the client still runs protocol v3 when three conditions are true: the server
+offers it, the client has a PSK, and `maxProtocolVersion` is not below 3. In all other cases, it
+uses the legacy handshake.
+
 Set it only for a server that you cannot update. The legacy handshake has no forward secrecy,
 and someone who records it can test passwords offline. The client writes one warning for each
-such connection, with the version that removes the legacy code. hivemind-core refuses this
-handshake:
+such connection, with the version that removes the legacy code. A hivemind-core that requires
+protocol v3 refuses this handshake:
 
 ```text
 HiveMind connection refused: credentials rejected by server (close code 1008): this node requires the v3 Noise handshake
