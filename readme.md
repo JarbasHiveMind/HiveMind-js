@@ -39,7 +39,7 @@ hivemind-core add-client --name my-page --allow recognizer_loop:utterance
 ```
 
 The command prints an `Access Key` and a `Password`. The `--allow` option matters: without it,
-the server refuses every message that the client sends.
+the server refuses every `bus` message that the client sends, and a question is a `bus` message.
 
 ## Quickstart in a web page
 

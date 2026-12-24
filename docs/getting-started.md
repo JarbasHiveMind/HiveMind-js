@@ -46,7 +46,8 @@ Password: PASSWORD
 Allowed Message Types: recognizer_loop:utterance
 ```
 
-The server admits only the message types that you allow. Without `--allow`, a client has none. To allow a type for a client that exists, use its node ID:
+The server admits only the `bus` message types that you allow. Without `--allow`, a client has
+none. To allow a type for a client that exists, use its node ID:
 `hivemind-core allow-msg recognizer_loop:utterance NODE_ID`.
 
 ## In Node.js

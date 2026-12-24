@@ -31,8 +31,9 @@ sequenceDiagram
     Note over C: onHiveConnected
 ```
 
-After the handshake, every message is an encrypted binary WebSocket frame with a counter. The
-client closes the connection when a frame was changed, repeated or arrives out of order.
+After the handshake, every message is an encrypted binary WebSocket frame. Each side counts the
+frames and uses the count in the encryption. A frame does not carry the count. The client closes
+the connection when a frame was changed, repeated or arrives out of order.
 
 The client picks the first suite of its own list that the server offers:
 
