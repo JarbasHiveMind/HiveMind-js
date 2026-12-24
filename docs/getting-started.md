@@ -51,8 +51,9 @@ The server admits only the message types that you allow. Without `--allow`, a cl
 
 ## In Node.js
 
-You need Node.js 20 or later. The package is not on npm, so install it from a clone inside your
-project folder. npm then installs the two `@noble` libraries with it:
+You need Node.js 22.12 or later, or 20.19 or later in the 20 series. The package is not on npm,
+so install it from a clone inside your project folder. npm then installs the two `@noble`
+libraries with it:
 
 ```bash
 mkdir my-app && cd my-app

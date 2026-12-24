@@ -1,7 +1,7 @@
 # AGENTS.md for HiveMind-js
 
-JavaScript client for the HiveMind protocol, for the browser and for Node.js 20 or later. It
-speaks protocol v3 (Noise), which
+JavaScript client for the HiveMind protocol, for the browser and for Node.js 22.12 or later (or
+20.19 or later in the 20 series). It speaks protocol v3 (Noise), which
 [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) 5 requires.
 
 ## Map

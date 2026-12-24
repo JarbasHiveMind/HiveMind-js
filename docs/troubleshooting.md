@@ -53,8 +53,9 @@ connect again.
 
 This message is in the console only. The client has no `psk` option, and it cannot derive one.
 In a web page, set `globalThis.HiveMindNoble` before you call `connect()`. See
-[the two @noble libraries](getting-started.md#the-two-noble-libraries). Also check that
-`connect()` got the password.
+[the two @noble libraries](getting-started.md#the-two-noble-libraries). In Node.js, compare your
+version with the one in [Getting started](getting-started.md#in-nodejs), because an older version
+cannot load the two libraries with `require()`. Also check that `connect()` got the password.
 
 ### `could not negotiate the v3 Noise handshake and legacyHub is not set`
 

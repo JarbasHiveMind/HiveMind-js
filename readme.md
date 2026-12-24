@@ -76,7 +76,7 @@ git clone https://github.com/JarbasHiveMind/HiveMind-js
 npm install ./HiveMind-js
 ```
 
-The program needs Node.js 20 or later.
+The program needs Node.js 22.12 or later, or 20.19 or later in the 20 series.
 [Getting started](docs/getting-started.md#in-nodejs) has a full program.
 
 ## The hooks and methods that you use most

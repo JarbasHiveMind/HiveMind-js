@@ -11,7 +11,7 @@ The tests are not part of the installed package, so run them from a clone of the
 
 ## Unit tests
 
-You need Node.js 20 or later:
+You need Node.js 22.12 or later, or 20.19 or later in the 20 series:
 
 ```bash
 npm install
