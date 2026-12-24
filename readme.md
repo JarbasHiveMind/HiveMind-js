@@ -157,6 +157,27 @@ Override these on your instance before calling `connect()`:
 | `onHivePropagate(msg)` | `propagate` message received |
 | `onHiveIntercom(msg)` | `intercom` message received |
 | `onHivePing(msg)` | `ping` message received |
+| `onHiveThirdParty(msg)` | `3rdparty` message received directly from the server. `msg.payload` is the object that your application defines. Messages of other clients arrive in `onHivePropagate` |
+
+### Messages of your own application
+
+The `3rdparty` type is for applications that use the hive as a transport. HiveMind gives the payload no meaning. Put the message in a `propagate` message to reach the other clients. The payload must be a JSON object:
+
+```javascript
+hivemind.onHivePropagate = (msg) => {
+    if (msg.payload.msg_type !== '3rdparty') return;
+    const data = msg.payload.payload;
+    if (data.app === 'chess') console.log(data.move);
+};
+
+// after onHiveConnected
+await hivemind.sendMessage({
+    msg_type: 'propagate',
+    payload: { msg_type: '3rdparty', payload: { app: 'chess', move: 'e4' } }
+});
+```
+
+All applications on a hive share this type, so put the name of the application in the payload. The server relays the message when the client has the propagate permission, and disconnects a client that does not have it. hivemind-core ignores a `3rdparty` message that is not inside another message.
 
 ## Binary / binarize mode
 

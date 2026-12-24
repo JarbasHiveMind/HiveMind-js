@@ -14,7 +14,7 @@ globalThis.WebSocket = class {
 };
 
 const {
-    JarbasHiveMind, PasswordHandShake, encryptAesGcm, encryptAesGcmBin,
+    JarbasHiveMind, PasswordHandShake, encryptAesGcm, encryptAesGcmBin, decryptAesGcm,
     encodeBitstring, decodeBitstring, MSG_TYPE_TO_INT, INT_TO_MSG_TYPE
 } = require('../static/js/hivemind.js');
 
@@ -43,7 +43,7 @@ async function connected(binarize) {
     return { hivemind, ws, key: hivemind._sessionKey };
 }
 
-test('a binary frame carries the type as code 11', { expectFailure: 'HiveMind-js#54' }, async () => {
+test('a binary frame carries the type as code 11', async () => {
     assert.equal(MSG_TYPE_TO_INT['3rdparty'], 11);
     assert.equal(INT_TO_MSG_TYPE[11], '3rdparty');
 
@@ -53,7 +53,7 @@ test('a binary frame carries the type as code 11', { expectFailure: 'HiveMind-js
     assert.deepEqual(JSON.parse(decoded.payload), PAYLOAD);
 });
 
-test('a text frame reaches onHiveThirdParty', { expectFailure: 'HiveMind-js#54' }, async () => {
+test('a text frame reaches onHiveThirdParty', async () => {
     const { hivemind, ws, key } = await connected(false);
 
     await inject(ws, await encryptAesGcm(key, JSON.stringify({ msg_type: '3rdparty', payload: PAYLOAD })));
@@ -62,7 +62,7 @@ test('a text frame reaches onHiveThirdParty', { expectFailure: 'HiveMind-js#54' 
     assert.deepEqual(hivemind.bus, []);
 });
 
-test('a binary frame reaches onHiveThirdParty', { expectFailure: 'HiveMind-js#54' }, async () => {
+test('a binary frame reaches onHiveThirdParty', async () => {
     const { hivemind, ws, key } = await connected(true);
 
     // the frame is built with the numeric code, as a server does
@@ -72,6 +72,16 @@ test('a binary frame reaches onHiveThirdParty', { expectFailure: 'HiveMind-js#54
 
     assert.deepEqual(hivemind.thirdParty, [PAYLOAD]);
     assert.deepEqual(hivemind.bus, []);
+});
+
+test('a type with no binary code is not sent as a 3rdparty frame', async () => {
+    assert.throws(() => encodeBitstring('intercom', '{}', {}), /intercom has no binary type code/);
+
+    const { hivemind, ws, key } = await connected(true);
+    await hivemind.sendMessage({ msg_type: 'intercom', payload: PAYLOAD });
+
+    const sent = JSON.parse(await decryptAesGcm(key, JSON.parse(ws.sent[ws.sent.length - 1])));
+    assert.deepEqual(sent, { msg_type: 'intercom', payload: PAYLOAD });
 });
 
 // Replace the 5-bit type code of an unversioned frame.

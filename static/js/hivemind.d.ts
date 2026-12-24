@@ -97,6 +97,8 @@ export declare class JarbasHiveMind {
     onHivePropagate: (message: HiveMessage) => void;
     onHiveIntercom: (message: HiveMessage) => void;
     onHivePing: (message: HiveMessage) => void;
+    /** A '3rdparty' message received directly, not inside a propagate or broadcast. Your application defines the payload, a JSON object. */
+    onHiveThirdParty: (message: HiveMessage) => void;
 
     /** @internal Session key of a legacy (pre-Noise) session. */
     _sessionKey: Uint8Array | null;

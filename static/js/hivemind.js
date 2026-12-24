@@ -160,7 +160,7 @@ async function decryptAesGcmBin(keyBytes, frame) {
 const MSG_TYPE_TO_INT = {
     shake: 0, bus: 1, shared_bus: 2, broadcast: 3, propagate: 4,
     escalate: 5, hello: 6, query: 7, cascade: 8, ping: 9,
-    rendezvous: 10, bin: 12
+    rendezvous: 10, '3rdparty': 11, bin: 12
 };
 
 const INT_TO_MSG_TYPE = Object.fromEntries(
@@ -260,7 +260,10 @@ function encodeBitstring(msgType, payload, metadata, binType, versioned) {
         w.writeUint(1, 8);              // protocol version = 1
     }
 
-    const msgTypeInt = MSG_TYPE_TO_INT[msgType] !== undefined ? MSG_TYPE_TO_INT[msgType] : 11;
+    const msgTypeInt = MSG_TYPE_TO_INT[msgType];
+    if (msgTypeInt === undefined) {
+        throw new Error('encodeBitstring: ' + msgType + ' has no binary type code');
+    }
     w.writeUint(msgTypeInt, 5);         // msg type
     w.writeUint(0, 1);                  // compressed = false
 
@@ -348,7 +351,6 @@ async function decodeBitstring(bytes) {
     const msgType = INT_TO_MSG_TYPE[msgTypeInt];
     if (msgType === undefined) {
         // WIRE-1 §4.2: reject an unassigned message-type code as malformed.
-        // Code 11 was '3rdparty', which is removed; do not reuse it.
         throw new Error(`decodeBitstring: unassigned message type code ${msgTypeInt}`);
     }
     const compressed = r.readBit() === 1;
@@ -1341,7 +1343,8 @@ JarbasHiveMind.prototype.sendMessage = async function (hiveMessage) {
         this.ws.send(v3frame.buffer);
         return;
     }
-    if (this._binarize) {
+    // WIRE-1 §4.3: a type with no binary code (intercom) travels as text
+    if (this._binarize && MSG_TYPE_TO_INT[hiveMessage.msg_type] !== undefined) {
         var payloadStr = JSON.stringify(hiveMessage.payload);
         var frame = encodeBitstring(hiveMessage.msg_type, payloadStr, hiveMessage.metadata || {});
         await this._sendEncryptedBinary(frame);
@@ -1399,6 +1402,8 @@ JarbasHiveMind.prototype.onHiveBroadcast    = function (msg) { };
 JarbasHiveMind.prototype.onHivePropagate    = function (msg) { };
 JarbasHiveMind.prototype.onHiveIntercom     = function (msg) { };
 JarbasHiveMind.prototype.onHivePing         = function (msg) { };
+// '3rdparty': a message of your own application; HiveMind gives it no meaning.
+JarbasHiveMind.prototype.onHiveThirdParty   = function (msg) { };
 
 // ── WebSocket handlers ────────────────────────────────────────────────────────
 
@@ -1928,6 +1933,8 @@ JarbasHiveMind.prototype._handleUserMessage = function (msg) {
         this.onHiveIntercom(msg);
     } else if (msgType === 'ping') {
         this.onHivePing(msg);
+    } else if (msgType === '3rdparty') {
+        this.onHiveThirdParty(msg);
     }
 };
 
